@@ -1,0 +1,75 @@
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "products")
+class Product {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String description;
+    private double price;
+    private int quantity;
+
+    public Product() {}
+
+    public Product(String name, String description, double price, int quantity) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.quantity = quantity;
+    }
+
+    // Getters and Setters
+    public int getId() { return id; }
+    public void setPrice(double price) { this.price = price; }
+    public void setQuantity(int quantity) { this.quantity = quantity; }
+
+    @Override
+    public String toString() {
+        return id + " " + name + " " + price + " " + quantity;
+    }
+}
+
+public class ProductCRUD {
+
+    public static void main(String[] args) {
+
+        SessionFactory factory = new Configuration()
+                .configure("hibernate.cfg.xml")
+                .addAnnotatedClass(Product.class)
+                .buildSessionFactory();
+
+        Session session = factory.openSession();
+        Transaction tx = session.beginTransaction();
+
+        // CREATE
+        Product p = new Product("Laptop", "Gaming Laptop", 1200, 10);
+        session.save(p);
+
+        // READ
+        Product product = session.get(Product.class, 1);
+        System.out.println("Fetched: " + product);
+
+        // UPDATE
+        product.setPrice(999);
+        product.setQuantity(15);
+        session.update(product);
+
+        // DELETE
+        session.delete(product);
+
+        tx.commit();
+        session.close();
+        factory.close();
+
+        System.out.println("CRUD operations completed successfully");
+    }
+}
